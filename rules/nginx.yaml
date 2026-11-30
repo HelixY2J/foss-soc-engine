@@ -69,7 +69,7 @@ patterns:
   - name: "nginx_access_syslog_vhost_user"
 
     prematch: "HTTP/"
-    regex: '^(?P<syslog_timestamp>\S+) (?P<syslog_host>\S+) (?P<service>\S+): (?P<vhost>[^\s"]+) (?P<ip>[\da-fA-F\.:]+) "(?P<extra>[^"]*)" (?P<remote_port>\d+) - (?P<remote_user>\S+) \[(?P<timestamp>[^\]]+)\] "(?P<method>\w+) (?:(?P<abs_scheme>[a-z][a-z0-9+.\-]*)://(?P<abs_host>[^/\s\?"]+)(?=/))?(?P<path>[^\?\s]+)(?:\?(?P<query>[^\s]*))?\s+HTTP/(?P<http_version>[\d\.]+)" (?P<status>\d+) (?P<body_bytes>\d+) "(?P<referrer>[^"]*)" "(?P<user_agent>[^"]*)"(?: "(?P<forwarded_for>[^"]*)")?'
+    regex: '^(?P<syslog_timestamp>\S+) (?P<syslog_host>\S+) (?P<service>\S+): (?P<vhost>[^\s"]+) (?P<ip>[\da-fA-F\.:]+) "(?P<extra>[^"]*)" (?P<remote_port>\d+) - (?P<remote_user>\S+) +\[(?P<timestamp>[^\]]+)\] "(?P<method>\w+) (?:(?P<abs_scheme>[a-z][a-z0-9+.\-]*)://(?P<abs_host>[^/\s\?"]+)(?=/))?(?P<path>[^\?\s]+)(?:\?(?P<query>[^\s]*))?\s+HTTP/(?P<http_version>[\d\.]+)" (?P<status>\d+) (?P<body_bytes>\d+) "(?P<referrer>[^"]*)" "(?P<user_agent>[^"]*)"(?: "(?P<forwarded_for>[^"]*)")?'
 
     mapping:
       syslog_timestamp: "event.created"
@@ -113,7 +113,7 @@ patterns:
   - name: "nginx_access_syslog_vhost_badreq"
 
     prematch: '] "'
-    regex: '^(?P<syslog_timestamp>\S+) (?P<syslog_host>\S+) (?P<service>\S+): (?P<vhost>[^\s"]+) (?P<ip>[\da-fA-F\.:]+) "(?P<extra>[^"]*)" (?P<remote_port>\d+) - \S+ \[(?P<timestamp>[^\]]+)\] "(?P<request>[^"]*)" (?P<status>\d+) (?P<body_bytes>\d+) "(?P<referrer>[^"]*)" "(?P<user_agent>[^"]*)"(?: "(?P<forwarded_for>[^"]*)")?'
+    regex: '^(?P<syslog_timestamp>\S+) (?P<syslog_host>\S+) (?P<service>\S+): (?P<vhost>[^\s"]+) (?P<ip>[\da-fA-F\.:]+) "(?P<extra>[^"]*)" (?P<remote_port>\d+) - \S+ +\[(?P<timestamp>[^\]]+)\] "(?P<request>[^"]*)" (?P<status>\d+) (?P<body_bytes>\d+) "(?P<referrer>[^"]*)" "(?P<user_agent>[^"]*)"(?: "(?P<forwarded_for>[^"]*)")?'
 
     mapping:
       syslog_timestamp: "event.created"
@@ -154,7 +154,7 @@ patterns:
   - name: "nginx_access_syslog_vhost_repeated"
 
     prematch: "message repeated"
-    regex: '^(?P<syslog_timestamp>\S+) (?P<syslog_host>\S+) (?P<service>\S+): message repeated (?P<repeat_count>\d+) times: \[ (?P<vhost>[^\s"]+) (?P<ip>[\da-fA-F\.:]+) "(?P<extra>[^"]*)" (?P<remote_port>\d+) - (?:-|(?P<remote_user>\S+)) \[(?P<timestamp>[^\]]+)\] "(?P<method>\w+) (?:(?P<abs_scheme>[a-z][a-z0-9+.\-]*)://(?P<abs_host>[^/\s\?"]+)(?=/))?(?P<path>[^\?\s]+)(?:\?(?P<query>[^\s]*))?\s+HTTP/(?P<http_version>[\d\.]+)" (?P<status>\d+) (?P<body_bytes>\d+) "(?P<referrer>[^"]*)" "(?P<user_agent>[^"]*)"(?: "(?P<forwarded_for>[^"]*)")?\]'
+    regex: '^(?P<syslog_timestamp>\S+) (?P<syslog_host>\S+) (?P<service>\S+): message repeated (?P<repeat_count>\d+) times: \[ (?P<vhost>[^\s"]+) (?P<ip>[\da-fA-F\.:]+) "(?P<extra>[^"]*)" (?P<remote_port>\d+) - (?:-|(?P<remote_user>\S+)) +\[(?P<timestamp>[^\]]+)\] "(?P<method>\w+) (?:(?P<abs_scheme>[a-z][a-z0-9+.\-]*)://(?P<abs_host>[^/\s\?"]+)(?=/))?(?P<path>[^\?\s]+)(?:\?(?P<query>[^\s]*))?\s+HTTP/(?P<http_version>[\d\.]+)" (?P<status>\d+) (?P<body_bytes>\d+) "(?P<referrer>[^"]*)" "(?P<user_agent>[^"]*)"(?: "(?P<forwarded_for>[^"]*)")?\]'
 
     mapping:
       syslog_timestamp: "event.created"
@@ -199,7 +199,7 @@ patterns:
   - name: "nginx_access_syslog_vhost_repeated_badreq"
 
     prematch: "message repeated"
-    regex: '^(?P<syslog_timestamp>\S+) (?P<syslog_host>\S+) (?P<service>\S+): message repeated (?P<repeat_count>\d+) times: \[ (?P<vhost>[^\s"]+) (?P<ip>[\da-fA-F\.:]+) "(?P<extra>[^"]*)" (?P<remote_port>\d+) - \S+ \[(?P<timestamp>[^\]]+)\] "(?P<request>[^"]*)" (?P<status>\d+) (?P<body_bytes>\d+) "(?P<referrer>[^"]*)" "(?P<user_agent>[^"]*)"(?: "(?P<forwarded_for>[^"]*)")?\]'
+    regex: '^(?P<syslog_timestamp>\S+) (?P<syslog_host>\S+) (?P<service>\S+): message repeated (?P<repeat_count>\d+) times: \[ (?P<vhost>[^\s"]+) (?P<ip>[\da-fA-F\.:]+) "(?P<extra>[^"]*)" (?P<remote_port>\d+) - \S+ +\[(?P<timestamp>[^\]]+)\] "(?P<request>[^"]*)" (?P<status>\d+) (?P<body_bytes>\d+) "(?P<referrer>[^"]*)" "(?P<user_agent>[^"]*)"(?: "(?P<forwarded_for>[^"]*)")?\]'
 
     mapping:
       syslog_timestamp: "event.created"
@@ -228,6 +228,52 @@ patterns:
       event.category: "web"
       event.type: "access"
       event.reason: "malformed_request_line"
+
+
+  # ============================================================
+  # TRUNCATED VHOST ACCESS LINE
+  # rsyslog cuts messages at its maxMessageSize (8k by default), so a
+  # request with a huge URL or referrer (scanner padding, redirect loops)
+  # arrives without its tail. Fields up to the cut are kept and the event
+  # is tagged "truncated". The line must END inside the request, referrer
+  # or user agent, so a complete line can never land here.
+  # ============================================================
+
+  - name: "nginx_access_syslog_vhost_truncated"
+
+    prematch: '] "'
+    regex: '^(?P<syslog_timestamp>\S+) (?P<syslog_host>\S+) (?P<service>\S+): (?P<vhost>[^\s"]+) (?P<ip>[\da-fA-F\.:]+) "(?P<extra>[^"]*)" (?P<remote_port>\d+) - (?:-|(?P<remote_user>\S+)) +\[(?P<timestamp>[^\]]+)\] "(?P<method>[A-Z]+) (?:(?P<abs_scheme>[a-z][a-z0-9+.\-]*)://(?P<abs_host>[^/\s\?"]+)(?=/))?(?P<path>[^\?\s"]*)(?:\?(?P<query>[^\s"]*))?(?:\s+HTTP/(?P<http_version>[\d\.]+)" (?P<status>\d+) (?P<body_bytes>\d+) "(?P<referrer>[^"]*)(?:" "(?P<user_agent>[^"]*))?)?$'
+
+    mapping:
+      syslog_timestamp: "event.created"
+      syslog_host: "host.name"
+      service: "service.name"
+
+      vhost: "url.domain"
+
+      ip: "source.ip"
+      remote_port: "source.port|int"
+      remote_user: "user.name"
+
+      method: "http.request.method"
+      abs_scheme: "nginx.absolute_uri.scheme"
+      abs_host: "nginx.absolute_uri.host"
+      http_version: "http.version"
+      status: "http.response.status_code|int"
+      body_bytes: "http.response.body.bytes|int"
+
+      user_agent: "user_agent.original"
+      referrer: "http.request.referrer"
+
+      path: "url.path"
+      query: "url.query"
+
+      timestamp: "event.original_time"
+
+    static:
+      event.category: "web"
+      event.type: "access"
+      tags: ["truncated"]
 
 
   # ============================================================

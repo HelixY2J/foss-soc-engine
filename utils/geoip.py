@@ -142,11 +142,13 @@ class GeoIPClient:
             return None
 
     def enrich(self, ip_str):
-        if not self._reader or not ip_str:
+        # A stateful transaction can list-promote source.ip; a list is not
+        # a cache key (it used to raise and drop the whole transaction).
+        if not self._reader or not ip_str or not isinstance(ip_str, str):
             return None
         return self._lookup(ip_str)
 
     def enrich_asn(self, ip_str):
-        if not self._asn_reader or not ip_str:
+        if not self._asn_reader or not ip_str or not isinstance(ip_str, str):
             return None
         return self._asn_lookup(ip_str)

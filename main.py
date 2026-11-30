@@ -133,7 +133,9 @@ def resolve_workers(config):
 
 def make_dlq(raw_value, program, error):
     if isinstance(raw_value, (bytes, bytearray)):
-        raw = raw_value.decode("utf-8", "ignore")
+        # "replace", not "ignore": a dropped bad byte makes the DLQ copy
+        # parse fine when replayed, hiding why the original failed.
+        raw = raw_value.decode("utf-8", "replace")
     else:
         raw = str(raw_value)
     return {

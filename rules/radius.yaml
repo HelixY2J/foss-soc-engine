@@ -252,3 +252,18 @@ patterns:
       event.category: "process"
       event.type: "info"
       event.action: "daemon_message"
+
+  # radiusd logged an empty line: nothing to parse, kept so it does not
+  # fill the DLQ.
+  - name: "empty_message"
+    regex: '^\S+ (?P<host>\S+) radiusd\[(?P<pid>\d+)\]:\s*$'
+    mapping:
+      host: ["host.name", "observer.hostname"]
+      pid: "process.pid|int"
+    static:
+      process.name: "radiusd"
+      observer.vendor: "FreeRADIUS"
+      observer.product: "radiusd"
+      service.type: "radius"
+      event.kind: "event"
+      tags: ["empty_message"]

@@ -20,3 +20,4 @@
 2026-10-05T12:17:34+00:00 rad2 radiusd[1086]: (909837) eap: ERROR: rlm_eap (EAP): No EAP session matching state 0xcad8c066cbdbd900
 2026-10-05T12:20:00+00:00 rad1 radiusd[3688059]: (414560000) tls: TLS_accept: Error in error
 2026-10-05T12:30:00+00:00 rad1 radiusd[3688059]: (414570000) Some other radiusd diagnostic line not seen before
+2026-11-14T22:12:27+00:00 rad1 radiusd[3688059]: 

@@ -71,6 +71,22 @@ this repository adheres to [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- **A stray non-UTF-8 byte no longer drops the whole line.** A scanner that put
+  a raw `0xFF` byte in its Referer made the Kafka envelope invalid UTF-8; orjson
+  rejected it and the line went to the DLQ as `no_match` (6,641 nginx NAXSI
+  lines in two bursts on one site). The envelope is now re-read with the bad
+  byte as U+FFFD. DLQ records keep such bytes as U+FFFD too (they were silently
+  dropped, so the DLQ copy parsed fine when replayed and hid the cause).
+- Stateful transactions whose `source.ip` became a list no longer crash GeoIP
+  enrichment (`unhashable type: 'list'`) and lose the transaction.
+- nginx: vhost access lines cut by rsyslog's 8k message limit parse up to the
+  cut and are tagged `truncated`; a `remote_user` followed by two spaces parses.
+- squid: made-up HTTP methods (malware beacons send `TZf`, `lsId`, ...) and the
+  `:::0` client of a NONE/417 reply parse; empty lines are tagged
+  `empty_message` instead of going to the DLQ (same for dnsdist and radiusd).
+- sso: `"type":"system"` lifecycle lines, `user_settings_connected_revoke=<app>`
+  (logged without a `code`) and rsyslog `message repeated N times` wrappers
+  parse.
 - **Squid parser** now extracts request URL paths into `url.path` alongside
   `url.original`.
 - **FIM parser (`rules/fim.yaml`) reads the current watcher output.** Events

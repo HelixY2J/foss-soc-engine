@@ -152,3 +152,17 @@ patterns:
       process.name: "dnsdist"
       observer.vendor: "PowerDNS"
       observer.product: "dnsdist"
+
+  # A dnsdist instance that logged an empty line: nothing to parse, kept
+  # so it does not fill the DLQ.
+  - name: "empty_message"
+    regex: '^(?P<ts>\S+)\s+(?P<host>\S+)\s+dnsdist(?:-[\w.-]+)?\[(?P<pid>\d+)\]:\s*$'
+    mapping:
+      host: "host.name"
+      pid: "process.pid|int"
+    static:
+      event.kind: "event"
+      process.name: "dnsdist"
+      observer.vendor: "PowerDNS"
+      observer.product: "dnsdist"
+      tags: ["empty_message"]

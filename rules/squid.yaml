@@ -267,7 +267,7 @@ patterns:
 
   - name: "none_http_fail"
     prematch: "HIER_NONE"
-    regex: '^(?P<sys_ts>\w{3}\s+\d{1,2}\s+\d{2}:\d{2}:\d{2}|\S+)\s+(?P<host>\S+)\s+\((?P<proc_name>[^)]+)\)(?:\[(?P<pid>\d+)\])?:\s+(?P<event_created>\d+\.\d+)\s+(?P<duration>\d+)\s+(?P<src_ip>\d+\.\d+\.\d+\.\d+):(?P<src_port>\d+)\s+-:-\s+(?P<action>NONE(?:_NONE)?(?:_ABORTED)?)/(?P<status>\d+)\s+(?P<bytes>\d+)\s+(?P<method>GET|POST|PUT|DELETE|HEAD|OPTIONS|PATCH|TRACE)\s+(?:(?=(?:[A-Za-z][A-Za-z0-9+.-]*://[^/?#\s]+)(?P<url_path>/[^?#\s]*)))?(?P<url>\S+)\s+-\s+HIER_NONE/-\s+(?P<content_type>\S+)$'
+    regex: '^(?P<sys_ts>\w{3}\s+\d{1,2}\s+\d{2}:\d{2}:\d{2}|\S+)\s+(?P<host>\S+)\s+\((?P<proc_name>[^)]+)\)(?:\[(?P<pid>\d+)\])?:\s+(?P<event_created>\d+\.\d+)\s+(?P<duration>\d+)\s+(?P<src_ip>\d+\.\d+\.\d+\.\d+|[0-9a-fA-F:]+):(?P<src_port>\d+)\s+-:-\s+(?P<action>NONE(?:_NONE)?(?:_ABORTED)?)/(?P<status>\d+)\s+(?P<bytes>\d+)\s+(?P<method>GET|POST|PUT|DELETE|HEAD|OPTIONS|PATCH|TRACE)\s+(?:(?=(?:[A-Za-z][A-Za-z0-9+.-]*://[^/?#\s]+)(?P<url_path>/[^?#\s]*)))?(?P<url>\S+)\s+-\s+HIER_NONE/-\s+(?P<content_type>\S+)$'
     mapping:
       host: ["host.name", "observer.hostname"]   # the proxy NODE (tp1..tpN): host.name + pipeline-proof observer.hostname
       proc_name: "process.name"
@@ -437,7 +437,7 @@ patterns:
   # the specific none_* patterns so they win and classify first.
   - name: "none_request_fallback"
     prematch: "HIER_NONE"
-    regex: '^(?P<sys_ts>\w{3}\s+\d{1,2}\s+\d{2}:\d{2}:\d{2}|\S+)\s+(?P<host>\S+)\s+\((?P<proc_name>[^)]+)\)(?:\[(?P<pid>\d+)\])?:\s+(?P<event_created>\d+\.\d+)\s+(?P<duration>\d+)\s+(?P<src_ip>\d+\.\d+\.\d+\.\d+):(?P<src_port>\d+)\s+-:-\s+(?P<action>NONE[A-Z_]*)/(?P<status>\d+)\s+(?P<bytes>\d+)\s+(?P<method>\S+)\s+(?:(?=(?:[A-Za-z][A-Za-z0-9+.-]*://[^/?#\s]+)(?P<url_path>/[^?#\s]*)))?(?P<url>\S+)\s+-\s+HIER_NONE/-\s+(?P<content_type>\S+)$'
+    regex: '^(?P<sys_ts>\w{3}\s+\d{1,2}\s+\d{2}:\d{2}:\d{2}|\S+)\s+(?P<host>\S+)\s+\((?P<proc_name>[^)]+)\)(?:\[(?P<pid>\d+)\])?:\s+(?P<event_created>\d+\.\d+)\s+(?P<duration>\d+)\s+(?P<src_ip>\d+\.\d+\.\d+\.\d+|[0-9a-fA-F:]+):(?P<src_port>\d+)\s+-:-\s+(?P<action>NONE[A-Z_]*)/(?P<status>\d+)\s+(?P<bytes>\d+)\s+(?P<method>\S+)\s+(?:(?=(?:[A-Za-z][A-Za-z0-9+.-]*://[^/?#\s]+)(?P<url_path>/[^?#\s]*)))?(?P<url>\S+)\s+-\s+HIER_NONE/-\s+(?P<content_type>\S+)$'
     mapping:
       host: ["host.name", "observer.hostname"]   # the proxy NODE (tp1..tpN): host.name + pipeline-proof observer.hostname
       proc_name: "process.name"
@@ -470,7 +470,7 @@ patterns:
   # pattern so every specific shape wins first.
   - name: "http_request_fallback"
     prematch: "TCP_"
-    regex: '^(?P<sys_ts>\w{3}\s+\d{1,2}\s+\d{2}:\d{2}:\d{2}|\S+)\s+(?P<host>\S+)\s+\((?P<proc_name>[^)]+)\)(?:\[(?P<pid>\d+)\])?:\s+(?P<event_created>\d+\.\d+)\s+(?P<duration>\d+)\s+(?P<src_ip>\d+\.\d+\.\d+\.\d+):(?P<src_port>\d+)\s+(?P<proxy_ip>\d+\.\d+\.\d+\.\d+):(?P<proxy_port>\d+)\s+(?P<action>TCP_[A-Z_]+)/(?P<status>\d+)\s+(?P<bytes>\d+)\s+(?P<method>[A-Z_]+)\s+(?:(?=(?:[A-Za-z][A-Za-z0-9+.-]*://[^/?#\s]+)(?P<url_path>/[^?#\s]*)))?(?P<url>\S+)\s+\S+\s+(?P<hierarchy>[A-Z_]+)/(?P<orig_dst>\S+)\s+(?P<content_type>\S+)$'
+    regex: '^(?P<sys_ts>\w{3}\s+\d{1,2}\s+\d{2}:\d{2}:\d{2}|\S+)\s+(?P<host>\S+)\s+\((?P<proc_name>[^)]+)\)(?:\[(?P<pid>\d+)\])?:\s+(?P<event_created>\d+\.\d+)\s+(?P<duration>\d+)\s+(?P<src_ip>\d+\.\d+\.\d+\.\d+):(?P<src_port>\d+)\s+(?P<proxy_ip>\d+\.\d+\.\d+\.\d+):(?P<proxy_port>\d+)\s+(?P<action>TCP_[A-Z_]+)/(?P<status>\d+)\s+(?P<bytes>\d+)\s+(?P<method>\S+)\s+(?:(?=(?:[A-Za-z][A-Za-z0-9+.-]*://[^/?#\s]+)(?P<url_path>/[^?#\s]*)))?(?P<url>\S+)\s+\S+\s+(?P<hierarchy>[A-Z_]+)/(?P<orig_dst>\S+)\s+(?P<content_type>\S+)$'
     mapping:
       host: ["host.name", "observer.hostname"]   # the proxy NODE (tp1..tpN): host.name + pipeline-proof observer.hostname
       proc_name: "process.name"
@@ -500,5 +500,20 @@ patterns:
       event.type: "access"
       event.kind: "event"
       event.outcome: "success"
+
+  # A squid process that logged an empty line: nothing to parse, kept so it
+  # does not fill the DLQ. No event time in the line -> ingest time.
+  - name: "empty_message"
+    regex: '^(?P<sys_ts>\S+)\s+(?P<host>\S+)\s+\((?P<proc_name>[^)]+)\)(?:\[(?P<pid>\d+)\])?:\s*$'
+    mapping:
+      host: ["host.name", "observer.hostname"]
+      proc_name: "process.name"
+      pid: "process.pid|int"
+    static:
+      observer.vendor: "Squid"
+      observer.product: "Squid Proxy"
+      observer.type: "proxy"
+      event.kind: "event"
+      tags: ["empty_message"]
 
 mapping: {}

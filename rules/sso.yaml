@@ -21,8 +21,9 @@ timestamp:
   format: iso8601
 
 vars:
-  # syslog header up to the opening brace of the JSON body
-  hdr: '^\S+ (?P<host>\S+) (?P<proc>[A-Za-z][\w.-]*)\[(?P<pid>\d+)\]: \{'
+  # syslog header up to the opening brace of the JSON body; also takes
+  # rsyslog's "message repeated N times: [ {...}]" wrapper
+  hdr: '^\S+ (?P<host>\S+) (?P<proc>[A-Za-z][\w.-]*)\[(?P<pid>\d+)\]: (?:message repeated (?P<repeat_count>\d+) times: \[ )?\{'
   # optional JSON keys (string values may contain \" escapes)
   fields: '(?=(?:.*?"auth_type":"(?P<auth_type>(?:[^"\\]|\\.)*)")?)(?=(?:.*?"client_id":"(?P<client_id>(?:[^"\\]|\\.)*)")?)(?=(?:.*?"extra":"(?P<extra>(?:[^"\\]|\\.)*)")?)(?=(?:.*?"identity":"(?P<identity>(?:[^"\\]|\\.)*)")?)(?=(?:.*?"ip":"(?:::ffff:)?(?P<ip>[^"]*)")?)(?=(?:.*?"level":"(?P<level>[^"]*)")?)(?=(?:.*?"message":"(?P<message>(?:[^"\\]|\\.)*)")?)(?=(?:.*?"reason":"(?P<reason>(?:[^"\\]|\\.)*)")?)(?=(?:.*?"remember":(?P<remember>\d+))?)(?=(?:.*?"sess_id":"(?P<sess_id>(?:[^"\\]|\\.)*)")?)(?=(?:.*?"sess_type":(?P<sess_type>\d+))?)(?=(?:.*?"sess_user":"(?P<sess_user>(?:[^"\\]|\\.)*)")?)(?=(?:(?!.*?"target_user":")(?:.*?"sess_user":"(?!anonymous")(?P<sess_login>(?:[^"\\]|\\.)*)"))?)(?=(?:.*?"target_dn":"(?P<target_dn>(?:[^"\\]|\\.)*)")?)(?=(?:.*?"target_sess_id":"(?P<target_sess_id>(?:[^"\\]|\\.)*)")?)(?=(?:.*?"target_user":"(?P<target_user>(?:[^"\\]|\\.)*)")?)(?=(?:.*?"track_id":"(?P<track_id>(?:[^"\\]|\\.)*)")?)(?=(?:.*?"track_type":"(?P<track_type>(?:[^"\\]|\\.)*)")?)(?=(?:.*?"type":"(?P<type>[^"]*)")?)(?=(?:.*?"user_agent":"(?P<user_agent>(?:[^"\\]|\\.)*)")?)'
 
@@ -33,6 +34,7 @@ x-sso-mapping: &sso_mapping
   host: ["host.name", "observer.hostname"]
   proc: "process.name"
   pid: "process.pid|int"
+  repeat_count: "event.repeat_count|int"
   code: "event.action"
   auth_type: "sso.auth_type"
   client_id: "sso.client_id"
@@ -169,10 +171,12 @@ patterns:
       event.category: "session"
       event.type: "info"
 
-  # Account security settings: 2FA token / TOTP / U2F (de)registration.
+  # Account security settings: 2FA token / TOTP / U2F (de)registration, and
+  # revoking an app's access, which has no "code", only
+  # "message":"user_settings_connected_revoke=<client_id>".
   - name: "sso_settings_change"
-    prematch: '"code":"user_settings_'
-    regex: '%{hdr}(?=.*?"code":"(?P<code>user_settings_[a-z0-9_]+)")%{fields}'
+    prematch: ['"code":"user_settings_', '"message":"user_settings_']
+    regex: '%{hdr}(?=.*?"(?:code|message)":"(?P<code>user_settings_[a-z0-9_]+)["=])%{fields}'
     mapping: *sso_mapping
     static:
       service.type: "sso"
@@ -201,3 +205,16 @@ patterns:
       service.type: "sso"
       event.kind: "event"
       event.type: "info"
+
+  # Service lifecycle lines ("type":"system", no "code"): server started,
+  # Lua scripts loaded, watchdog election, LDAP(S) listener up.
+  - name: "sso_system"
+    prematch: '"type":"system"'
+    regex: '%{hdr}(?=.*?"type":"system")%{fields}'
+    mapping: *sso_mapping
+    static:
+      service.type: "sso"
+      event.kind: "event"
+      event.category: "process"
+      event.type: "info"
+      event.action: "system"
