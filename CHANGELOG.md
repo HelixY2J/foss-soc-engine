@@ -8,6 +8,7 @@ this repository adheres to [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 ### Added
+
 - **AWS CloudTrail parser** (`rules/aws_cloudtrail.yaml`, source
   `aws_cloudtrail`, alias `cloudtrail`): one CloudTrail record per line (split
   the S3 `{"Records":[...]}` array in the shipper). Maps the API call, region,
