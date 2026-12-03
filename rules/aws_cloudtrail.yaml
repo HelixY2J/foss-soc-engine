@@ -1,0 +1,106 @@
+pattern_name: "aws_cloudtrail"
+source: "aws_cloudtrail"   # topic tlsoc.logs.aws_cloudtrail, index fosstlsoc-logs-aws_cloudtrail-*
+aliases: ["cloudtrail"]
+
+strategy: "json_map"
+
+# Every CloudTrail record has eventSource; other JSON (digest files, a log
+# from another source on the wrong topic) goes to the DLQ instead of becoming
+# an empty event. Note: an unsplit {"Records":[...]} file also contains it and
+# becomes ONE near-empty event - split the array in the shipper (see below).
+prematch: '"eventSource"'
+
+# AWS CloudTrail: one API call / console sign-in / service event per line.
+#
+# CloudTrail delivers files to S3 as {"Records":[{...},{...}]}. The engine
+# parses ONE record per line, so the shipper must split the array first
+# (Logstash s3 input with a split filter, Fluent Bit, Vector, a Lambda, or for
+# a quick test: jq -c '.Records[]' file.json). CloudWatch Logs / EventBridge
+# subscriptions already deliver one record per message.
+#
+# Field notes:
+# - sourceIPAddress is an IP for calls made by people and tools, but an AWS
+#   service name (eks.amazonaws.com, "AWS Internal") for calls AWS makes on
+#   your behalf. It is mapped to source.address; the engine copies it into
+#   source.ip (and geo/ASN-enriches it) or source.domain per event.
+# - user.name is the IAM user (userIdentity.userName). Assumed-role calls have
+#   no userName; their role name is in user.roles.
+# - requestParameters / responseElements differ for every API (1,000+ shapes),
+#   so they are NOT copied whole: that would explode the index mapping. The
+#   few keys SOC searches need are picked out below; the full record stays in
+#   event.original.
+# - event.outcome is not set: json_map cannot set a field only when another
+#   is present. A failed call carries error.code (AccessDenied,
+#   Client.UnauthorizedOperation, ...); a console sign-in carries
+#   aws.cloudtrail.console_login.result (Success / Failure).
+
+timestamp:
+  field: eventTime        # "2022-08-05T10:13:16Z", always UTC
+  format: iso8601
+
+mapping:
+  # What happened
+  eventName: "event.action"
+  eventSource: "event.provider"
+  eventID: "event.id"
+  eventTime: "event.original_time"
+  errorCode: "error.code"
+  errorMessage: "error.message"
+
+  # Where
+  awsRegion: "cloud.region"
+  recipientAccountId: "cloud.account.id"
+
+  # Who / from where
+  sourceIPAddress: "source.address"
+  userAgent: "user_agent.original"
+  userIdentity.userName: "user.name"
+  userIdentity.principalId: "user.id"
+  userIdentity.sessionContext.sessionIssuer.userName: "user.roles"
+  requestParameters.userName: "user.target.name"   # IAM user acted on (CreateUser, CreateAccessKey, ...)
+  tlsDetails.cipherSuite: "tls.cipher"
+
+  # Identity details (no ECS fields for these)
+  userIdentity.type: "aws.cloudtrail.user_identity.type"
+  userIdentity.arn: "aws.cloudtrail.user_identity.arn"
+  userIdentity.accountId: "aws.cloudtrail.user_identity.account_id"
+  userIdentity.accessKeyId: "aws.cloudtrail.user_identity.access_key_id"
+  userIdentity.invokedBy: "aws.cloudtrail.user_identity.invoked_by"
+  userIdentity.sessionContext.sessionIssuer.arn: "aws.cloudtrail.user_identity.session_context.session_issuer.arn"
+  userIdentity.sessionContext.sessionIssuer.type: "aws.cloudtrail.user_identity.session_context.session_issuer.type"
+  userIdentity.sessionContext.attributes.mfaAuthenticated: "aws.cloudtrail.user_identity.session_context.mfa_authenticated"
+  userIdentity.sessionContext.attributes.creationDate: "aws.cloudtrail.user_identity.session_context.creation_date"
+
+  # Record metadata
+  eventVersion: "aws.cloudtrail.event_version"
+  eventType: "aws.cloudtrail.event_type"
+  eventCategory: "aws.cloudtrail.event_category"
+  readOnly: "aws.cloudtrail.read_only"
+  managementEvent: "aws.cloudtrail.management_event"
+  requestID: "aws.cloudtrail.request_id"
+  sharedEventID: "aws.cloudtrail.shared_event_id"
+  sessionCredentialFromConsole: "aws.cloudtrail.session_credential_from_console"
+  tlsDetails.tlsVersion: "aws.cloudtrail.tls_details.tls_version"
+  tlsDetails.clientProvidedHostHeader: "aws.cloudtrail.tls_details.client_provided_host_header"
+
+  # Console sign-in (eventName ConsoleLogin)
+  responseElements.ConsoleLogin: "aws.cloudtrail.console_login.result"
+  additionalEventData.MFAUsed: "aws.cloudtrail.console_login.mfa_used"
+
+  # Request keys SOC detections most often pivot on
+  requestParameters.roleArn: "aws.cloudtrail.request_parameters.role_arn"
+  requestParameters.roleSessionName: "aws.cloudtrail.request_parameters.role_session_name"
+  requestParameters.policyArn: "aws.cloudtrail.request_parameters.policy_arn"
+  requestParameters.bucketName: "aws.cloudtrail.request_parameters.bucket_name"
+  requestParameters.name: "aws.cloudtrail.request_parameters.name"   # trail name (StopLogging, DeleteTrail, UpdateTrail)
+
+  # Resources the call touched (list)
+  resources.*.ARN: "aws.cloudtrail.resources.arn"
+  resources.*.type: "aws.cloudtrail.resources.type"
+
+static:
+  cloud.provider: "aws"
+  observer.vendor: "AWS"
+  observer.product: "CloudTrail"
+  service.type: "aws_cloudtrail"
+  event.kind: "event"

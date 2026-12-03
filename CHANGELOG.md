@@ -9,6 +9,14 @@ this repository adheres to [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- **AWS CloudTrail parser** (`rules/aws_cloudtrail.yaml`, source
+  `aws_cloudtrail`, alias `cloudtrail`): one CloudTrail record per line (split
+  the S3 `{"Records":[...]}` array in the shipper). Maps the API call, region,
+  account, caller identity (IAM user, assumed role, root), source address (IP
+  or AWS service name, via `source.address`), errors, console sign-in result
+  and MFA, and the request keys detections pivot on (target user, role ARN,
+  policy ARN, bucket, trail name). Tested against 43,141 records from Splunk's
+  public attack_data CloudTrail datasets: all parsed, no field type conflicts.
 - **Sources connect by name — one topic per source.** Every log source has one
   name used end to end: rsyslog tag (`meta.source_program`), Kafka topic
   `tlsoc.logs.<source>`, the rule that declares `source: <source>`, output file
